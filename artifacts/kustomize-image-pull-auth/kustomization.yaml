@@ -1,0 +1,23 @@
+# The image pull fails on authentication.
+# The pull secret holds credentials that the registry rejects, so the pod
+# stays in ErrImagePull / ImagePullBackOff and readiness never succeeds.
+resources:
+  - deployment.yaml
+  - service.yaml
+
+namespace: {{ $sys.id }}
+
+commonLabels:
+  app.kubernetes.io/name: image-pull-auth-repro
+  omnistrate.com/test: kustomize-image-pull-auth
+
+secretGenerator:
+  - name: registry-credentials
+    type: kubernetes.io/dockerconfigjson
+    literals:
+      - '.dockerconfigjson={"auths":{"{{ $var.registryHost }}":{"username":"{{ $var.registryUsername }}","password":"{{ $var.registryPassword }}"}}}'
+
+images:
+  - name: app-image
+    newName: {{ $var.imageRepository }}
+    newTag: {{ $var.imageTag }}
