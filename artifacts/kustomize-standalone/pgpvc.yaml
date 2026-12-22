@@ -3,9 +3,10 @@ kind: PersistentVolumeClaim
 metadata:
   name: postgres-pvc
 spec:
+  # No storageClassName: the claim uses the deployment cell's default storage class,
+  # which exists on every cloud (gp3 on AWS, pd-balanced on GCP, <org-id>-managed-premium on Azure).
   accessModes:
     - ReadWriteOnce
-  storageClassName: omnistrate-platform-default
   resources:
     requests:
       storage: 5Gi
