@@ -1,0 +1,82 @@
+# Example: a Kustomize resource whose image pull fails on registry authentication.
+#
+# With the default (invalid) credentials, the pod stays in ErrImagePull /
+# ImagePullBackOff and never becomes ready.
+#
+# Artifacts: artifacts/kustomize-image-pull-auth
+# Positive control: pass valid registryUsername / registryPassword for a private image.
+name: Kustomize Image Pull Auth Repro
+deployment:
+  hostedDeployment:
+    awsAccountId: '<AWS_ACCOUNT_ID>'
+    awsBootstrapRoleAccountArn: 'arn:aws:iam::<AWS_ACCOUNT_ID>:role/omnistrate-bootstrap-role'
+    gcpProjectId: '<GCP_PROJECT_ID>'
+    gcpProjectNumber: '<GCP_PROJECT_NUMBER>'
+    gcpServiceAccountEmail: '<GCP_SERVICE_ACCOUNT_EMAIL>'
+    azureSubscriptionId: '<AZURE_SUBSCRIPTION_ID>'
+    azureTenantId: '<AZURE_TENANT_ID>'
+features:
+  INTERNAL:
+    logs:
+  CUSTOMER:
+    logs:
+
+services:
+  - name: privateApp
+    compute:
+      instanceTypes:
+        - name: t3.medium
+          cloudProvider: aws
+        - name: e2-medium
+          cloudProvider: gcp
+        - name: Standard_B2ms
+          cloudProvider: azure
+    network:
+      ports:
+        - 8080
+    kustomizeConfiguration:
+      kustomizePath: /artifacts/kustomize-image-pull-auth
+      gitConfiguration:
+        reference: refs/heads/kustomize-spec
+        repositoryUrl: https://github.com/omnistrate-community/examples.git
+    apiParameters:
+      - key: registryHost
+        name: Registry Host
+        description: Registry host used in the pull secret
+        type: String
+        modifiable: true
+        required: false
+        export: true
+        defaultValue: ghcr.io
+      - key: imageRepository
+        name: Image Repository
+        description: Private image repository to pull
+        type: String
+        modifiable: true
+        required: false
+        export: true
+        defaultValue: ghcr.io/omnistrate-community/private-image-pull-test
+      - key: imageTag
+        name: Image Tag
+        description: Image tag to pull
+        type: String
+        modifiable: true
+        required: false
+        export: true
+        defaultValue: "1.0.0"
+      - key: registryUsername
+        name: Registry Username
+        description: Registry username. The default is invalid on purpose.
+        type: String
+        modifiable: true
+        required: false
+        export: false
+        defaultValue: invalid-user
+      - key: registryPassword
+        name: Registry Password
+        description: Registry password or token. The default is invalid on purpose.
+        type: Password
+        modifiable: true
+        required: false
+        export: false
+        defaultValue: invalid-token
